@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impor PDF ke Excel RKAS per Triwulan</title>
+<style>
+:root{--bg:#eef1f4;--ink:#1c2630;--mut:#5d6b78;--line:#cfd6dc;--ac:#1f4e79;--hd:#dce6f1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Calibri,"Segoe UI",Arial,sans-serif}
+header{background:var(--ac);color:#fff;padding:16px 24px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:1400px;margin:0 auto;padding:18px 24px 50px;display:grid;gap:16px}
+section{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 18px}
+h2{margin:0 0 10px;font-size:15px}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+input,select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:4px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button{font:inherit;padding:7px 14px;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.drop{margin-top:12px;border:2px dashed var(--line);border-radius:6px;padding:20px;text-align:center;color:var(--mut);cursor:pointer}
+.drop.o{background:#e6eef6;border-color:var(--ac)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px}.chk input{width:auto}
+.log{display:grid;gap:8px;margin-top:12px}
+.m{padding:8px 10px;border-radius:4px;font-size:13px}
+.m.ok{background:#e3f4e8;color:#1d6b3a}.m.w{background:#fff4d6;color:#8a5a00}.m.b{background:#fde8e8;color:#a3262a}
+.m pre{margin:4px 0 0;white-space:pre-wrap;font:12px Consolas,monospace;color:var(--ink);max-height:140px;overflow:auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}.sp{flex:1}
+.sum{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.sum span{display:block;font-size:12px;color:var(--mut)}.sum b{font-size:15px}
+.w{overflow:auto;border:1px solid var(--line);max-height:65vh}
+table{border-collapse:collapse;width:100%;min-width:1250px;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:0}
+th{background:var(--hd);padding:6px;position:sticky;top:0}
+td input,td select{border:0;border-radius:0;padding:6px;background:transparent;font-size:12.5px}
+td input.n{text-align:right}
+td.t{padding:4px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.x{text-align:center;padding:0 4px}td.x button{border:0;background:none;padding:3px 8px}
+.e{padding:24px;text-align:center;color:var(--mut)}
+.note{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+</style>
+</head>
+<body>
+<header><h1>Impor PDF ke Excel RKAS per Triwulan</h1><p>Baca PDF nota atau PO, periksa tabelnya, lalu unduh Excel berformat Kertas Kerja RKAS dengan rumus otomatis.</p></header>
+<main>
+<section><h2>1. Data sekolah</h2>
+<div class="g">
+<div><label for="tahun">Tahun anggaran</label><input id="tahun" value="2027"></div>
+<div><label for="npsn">NPSN</label><input id="npsn" value="20218917"></div>
+<div><label for="sek">Nama sekolah</label><input id="sek" value="SD NEGERI CIBUNTU 01"></div>
+<div><label for="alm">Alamat</label><input id="alm" value="Jalan Raya Setu, Kec. Cibitung"></div>
+<div><label for="kab">Kabupaten</label><input id="kab" value="Kab. Bekasi"></div>
+<div><label for="prov">Provinsi</label><input id="prov" value="Prov. Jawa Barat"></div>
+<div><label for="sd">Sumber dana</label><input id="sd" value="BOSP Reguler"></div>
+<div><label for="skode">Kode penerimaan</label><input id="skode" value="4.3.1.01."></div>
+<div><label for="pen">Jumlah penerimaan (kosong = sama dengan total belanja)</label><input id="pen" inputmode="numeric" placeholder="mis. 533.120.000"></div>
+</div></section>
+
+<section><h2>2. Impor PDF</h2>
+<p class="note" style="margin:0 0 10px">Isi kode dan nama sesuai struktur RKAS. Semua barang dari PDF yang dipilih masuk ke kegiatan ini. Kosongkan sub program atau kegiatan jika tidak dipakai.</p>
+<div class="g">
+<div><label for="pk">Kode program</label><input id="pk" value="03"></div>
+<div><label for="pu">Nama program</label><input id="pu" value="Standar Proses"></div>
+<div><label for="sk">Kode sub program</label><input id="sk" value="03.05"></div>
+<div><label for="su">Nama sub program</label><input id="su" value="Penyelenggaraan UKS"></div>
+<div><label for="gk">Kode kegiatan</label><input id="gk" value="03.05.02"></div>
+<div><label for="gu">Nama kegiatan</label><input id="gu" value="Penyediaan alat dan bahan UKS"></div>
+<div><label for="kr">Kode rekening</label><input id="kr" value="5.1.02.01.01.0037"></div>
+<div><label for="tw">Triwulan pelaksanaan</label><select id="tw"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></div>
+</div>
+<label class="chk"><input type="checkbox" id="gb" checked> Gabungkan baris lanjutan ke uraian sebelumnya (nama barang yang terpotong)</label>
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Pilih file PDF"><b>Tarik file PDF ke sini</b> atau klik untuk memilih (boleh beberapa file)<input type="file" id="file" accept=".pdf,application/pdf" multiple hidden></div>
+<div class="log" id="log" aria-live="polite"></div>
+</section>
+
+<section><h2>3. Periksa dan sunting barang</h2>
+<div class="sum"><div><span>Total belanja</span><b id="s0">0</b></div><div><span>Triwulan 1</span><b id="s1">0</b></div><div><span>Triwulan 2</span><b id="s2">0</b></div><div><span>Triwulan 3</span><b id="s3">0</b></div><div><span>Triwulan 4</span><b id="s4">0</b></div></div>
+<div class="bar"><button id="add">Tambah barang</button><span class="sp"></span><button id="clr">Kosongkan</button><button id="exp" class="p">Unduh Excel (.xlsx)</button></div>
+<div class="w"><table><thead><tr>
+<th style="width:70px">Kode prog.</th><th style="width:80px">Sub prog.</th><th style="width:90px">Kegiatan</th><th style="width:140px">Kode rekening</th><th>Uraian</th><th style="width:70px">Volume</th><th style="width:80px">Satuan</th><th style="width:100px">Tarif</th><th style="width:110px">Jumlah</th><th style="width:60px">TW</th><th style="width:44px"></th></tr></thead><tbody id="tb"></tbody></table>
+<div class="e" id="em">Belum ada data. Pilih PDF di langkah 2 atau tambah barang manual.</div></div>
+<p class="note">Baris Program, Sub Program, dan Kegiatan di Excel dibentuk otomatis dari kode di tabel ini. Nama pada baris itu diambil dari isian langkah 2 saat impor. Harga = Volume × Tarif, dan jumlah induk adalah SUM anak-anaknya.</p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)}, items=[];
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function r2(x){return Math.round((x+Number.EPSILON)*100)/100}
+function fmt(n){return (n||0).toLocaleString("id-ID",{maximumFractionDigits:2})}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function toNum(s){
+  s=String(s).replace(/Rp\.?/ig,"").replace(/\s/g,""); if(!s) return NaN;
+  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) return parseFloat(s.replace(/\./g,"").replace(",","."));
+  if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) return parseFloat(s.replace(/,/g,""));
+  if(/^\d+,\d+$/.test(s)) return parseFloat(s.replace(",","."));
+  if(/^\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+  return NaN;
+}
+function show(n){return String(n==null?"":n).replace(".",",")}
+
+/* ---- baca PDF ---- */
+async function readLines(file){
+  var pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise, lines=[];
+  for(var p=1;p<=pdf.numPages;p++){
+    var tc=await (await pdf.getPage(p)).getTextContent();
+    var its=tc.items.filter(function(i){return i.str.trim()}).map(function(i){return{s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0}});
+    its.sort(function(a,b){return b.y-a.y||a.x-b.x});
+    var gs=[]; its.forEach(function(it){var g=gs[gs.length-1]; if(g&&Math.abs(g.y-it.y)<=3) g.i.push(it); else gs.push({y:it.y,i:[it]})});
+    gs.forEach(function(g){
+      g.i.sort(function(a,b){return a.x-b.x});
+      var t="",pv=null;
+      g.i.forEach(function(it){ if(pv&&!/\s$/.test(t)&&!/^\s/.test(it.s)&&it.x-(pv.x+pv.w)>1) t+=" "; t+=it.s; pv=it; });
+      t=t.replace(/\s+/g," ").trim(); if(t) lines.push(t);
+    });
+  }
+  return lines;
+}
+function isW(t){return /^[A-Za-z][A-Za-z.\/()-]*$/.test(t)}
+function isN(t){return /^(Rp\.?)?\d[\d.,]*$/i.test(t)}
+var SKIP=/(^|\s)(no\.?|nama barang|uraian|harga|jumlah|total|subtotal|sub total|ongkir|ongkos|pajak|ppn|halaman|tanggal|alamat|penyedia|pembeli|hormat|terbilang|catatan|npwp|telepon|email)(\s|:|$)/i;
+function parseLine(line){
+  var tk=line.split(/\s+/).filter(function(t){return t&&!/^rp\.?$/i.test(t)}), ns=[];
+  tk.forEach(function(t,i){if(isN(t)){var v=toNum(t); if(!isNaN(v)) ns.push({i:i,v:v})}});
+  for(var a=ns.length-3;a>=0;a--){
+    var n1=ns[a],n2=ns[a+1],n3=ns[a+2];
+    if(n1.v>0&&n2.v>0&&n3.v>0&&Math.abs(n1.v*n2.v-n3.v)<=Math.max(1,n3.v*0.001)){
+      var vol,tar,sat="",bt=tk.slice(n1.i+1,n2.i),af=tk.slice(n2.i+1,n3.i);
+      if(bt.length&&bt.every(isW)){vol=n1.v;tar=n2.v;sat=bt.join(" ")}
+      else if(af.length&&af.every(isW)){vol=n2.v;tar=n1.v;sat=af.join(" ")}
+      else{vol=Math.min(n1.v,n2.v);tar=Math.max(n1.v,n2.v)}
+      var nm=tk.slice(0,n1.i); if(nm.length>1&&/^\d{1,3}\.?$/.test(nm[0])) nm=nm.slice(1);
+      var ur=nm.join(" ").trim(); if(!/[A-Za-z]/.test(ur)) return null;
+      return{ur:ur,vol:vol,sat:sat,tar:tar};
+    }
+  }
+  return null;
+}
+function pdfTotal(lines){
+  var b=0; lines.forEach(function(l){ if(!/total|jumlah/i.test(l)) return; var last=NaN;
+    l.split(/\s+/).forEach(function(t){if(isN(t)){var v=toNum(t); if(!isNaN(v)) last=v}}); if(last>b) b=last; });
+  return b;
+}
+function log(c,h){var d=document.createElement("div"); d.className="m "+c; d.innerHTML=h; $("#log").prepend(d)}
+async function imp(file){
+  var lines; try{lines=await readLines(file)}catch(e){log("b","<b>"+esc(file.name)+"</b>: PDF tidak bisa dibaca ("+esc(e.message||e)+")."); return}
+  if(!lines.length){log("b","<b>"+esc(file.name)+"</b>: tidak ada teks di PDF ini. Kemungkinan hasil scan atau foto, dan OCR belum didukung. Gunakan PDF asli atau ketik manual."); return}
+  var out=[],prev=false,un=[];
+  lines.forEach(function(l){
+    var it=parseLine(l);
+    if(it){out.push(it);prev=true;return}
+    if($("#gb").checked&&prev&&out.length&&!SKIP.test(l)&&!l.split(/\s+/).some(isN)&&l.length<90){out[out.length-1].ur+=" "+l;return}
+    if(l.split(/\s+/).filter(isN).length>=2&&!SKIP.test(l)) un.push(l);
+    prev=false;
+  });
+  if(!out.length){log("b","<b>"+esc(file.name)+"</b>: tidak ada baris barang yang cocok (uraian, volume, tarif, jumlah). Tata letak PDF mungkin berbeda; kirim contoh teksnya agar aturan baca disesuaikan.");return}
+  out.forEach(function(it){items.push({pk:$("#pk").value.trim(),pu:$("#pu").value.trim(),sk:$("#sk").value.trim(),su:$("#su").value.trim(),gk:$("#gk").value.trim(),gu:$("#gu").value.trim(),kr:$("#kr").value.trim(),ur:it.ur,vol:it.vol,sat:it.sat,tar:it.tar,tw:+$("#tw").value})});
+  var sum=r2(out.reduce(function(a,b){return a+r2(b.vol*b.tar)},0)), pt=pdfTotal(lines), cls="ok", m=out.length+" barang terbaca, jumlah Rp "+fmt(sum);
+  if(pt>0){ if(Math.abs(pt-sum)<=1) m+=". Total di PDF sama: Rp "+fmt(pt); else{cls="w"; m+=". Total terbesar di PDF Rp "+fmt(pt)+", selisih Rp "+fmt(r2(pt-sum))+" (bisa karena ongkir, pajak, atau barang tidak terbaca)"} }
+  var ex=""; if(un.length){cls="w"; ex="<details><summary>"+un.length+" baris berisi angka tidak terbaca sebagai barang</summary><pre>"+esc(un.slice(0,15).join("\n"))+"</pre></details>"}
+  log(cls,"<b>"+esc(file.name)+"</b>: "+m+"."+ex); render();
+}
+async function impAll(fl){for(var i=0;i<fl.length;i++) if(/\.pdf$/i.test(fl[i].name)||fl[i].type==="application/pdf") await imp(fl[i])}
+
+/* ---- tabel ---- */
+function inp(i,f,v,c){return '<td><input class="'+(c||"")+'" data-i="'+i+'" data-f="'+f+'" value="'+esc(v)+'"></td>'}
+function render(){
+  $("#tb").innerHTML=items.map(function(r,i){
+    return "<tr>"+inp(i,"pk",r.pk)+inp(i,"sk",r.sk)+inp(i,"gk",r.gk)+inp(i,"kr",r.kr)+inp(i,"ur",r.ur)+inp(i,"vol",show(r.vol),"n")+inp(i,"sat",r.sat)+inp(i,"tar",show(r.tar),"n")+
+    '<td class="t"></td><td><select data-i="'+i+'" data-f="tw">'+[1,2,3,4].map(function(n){return"<option"+(r.tw===n?" selected":"")+">"+n+"</option>"}).join("")+'</select></td><td class="x"><button data-d="'+i+'" aria-label="Hapus baris">&#10005;</button></td></tr>';
+  }).join(""); refresh();
+}
+function refresh(){
+  var tr=$("#tb").children, tot=0, t=[0,0,0,0];
+  items.forEach(function(r,i){var h=r2((r.vol||0)*(r.tar||0)); tr[i].querySelector(".t").textContent=fmt(h); tot+=h; t[r.tw-1]+=h});
+  $("#s0").textContent=fmt(r2(tot)); t.forEach(function(v,k){$("#s"+(k+1)).textContent=fmt(r2(v))});
+  $("#em").style.display=items.length?"none":"block";
+}
+$("#tb").addEventListener("input",function(e){var el=e.target,i=el.dataset.i,f=el.dataset.f; if(i==null) return;
+  if(f==="vol"||f==="tar"){var n=toNum(el.value); items[i][f]=isNaN(n)?0:n} else if(f==="tw") items[i].tw=+el.value; else items[i][f]=el.value; refresh()});
+$("#tb").addEventListener("click",function(e){var b=e.target.closest("button"); if(b){items.splice(+b.dataset.d,1); render()}});
+$("#add").onclick=function(){items.push({pk:$("#pk").value.trim(),pu:$("#pu").value.trim(),sk:$("#sk").value.trim(),su:$("#su").value.trim(),gk:$("#gk").value.trim(),gu:$("#gu").value.trim(),kr:$("#kr").value.trim(),ur:"",vol:1,sat:"",tar:0,tw:+$("#tw").value}); render()};
+$("#clr").onclick=function(){if(items.length&&!confirm("Kosongkan seluruh tabel?")) return; items=[]; render()};
+var dz=$("#drop"),fi=$("#file");
+dz.onclick=function(){fi.click()}; dz.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click()}};
+fi.onchange=function(){impAll(fi.files).then(function(){fi.value=""})};
+["dragenter","dragover"].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.add("o")})});
+["dragleave","drop"].forEach(function(n){dz.addEventListener(n,function(e){e.preventDefault();dz.classList.remove("o")})});
+dz.addEventListener("drop",function(e){impAll(e.dataTransfer.files)});
+
+/* ---- susun hierarki RKAS ---- */
+function uniq(a){return a.filter(function(v,i){return a.indexOf(v)===i})}
+function nm(list,f){for(var i=0;i<list.length;i++) if(list[i][f]) return list[i][f]; return ""}
+function build(){
+  var rows=[]; // {lv:1|2|3|0, kode, ur, it, kids:[idx]}
+  function level(list,lv,keyK,keyU,next){
+    uniq(list.map(function(r){return r[keyK]})).forEach(function(k){
+      var sub=list.filter(function(r){return r[keyK]===k});
+      if(!k){next(sub,rows.length,null); return}
+      var h={lv:lv,kode:k,ur:nm(sub,keyU),kids:[]}; rows.push(h); var start=rows.length; next(sub,start,h);
+    });
+  }
+  function leaf(list,parent){list.forEach(function(r){var row={lv:0,kode:r.gk,ur:r.ur,it:r,kids:[]}; rows.push(row); if(parent) parent.kids.push(rows.length-1)})}
+  function kegiatan(list,s,parent){
+    uniq(list.map(function(r){return r.gk})).forEach(function(k){
+      var sub=list.filter(function(r){return r.gk===k});
+      if(!k){leaf(sub,parent);return}
+      var h={lv:3,kode:k,ur:nm(sub,"gu"),kids:[]}; rows.push(h); if(parent) parent.kids.push(rows.length-1); leaf(sub,h);
+    });
+  }
+  function sub(list,s,parent){
+    uniq(list.map(function(r){return r.sk})).forEach(function(k){
+      var sb=list.filter(function(r){return r.sk===k});
+      if(!k){kegiatan(sb,0,parent);return}
+      var h={lv:2,kode:k,ur:nm(sb,"su"),kids:[]}; rows.push(h); if(parent) parent.kids.push(rows.length-1); kegiatan(sb,0,h);
+    });
+  }
+  uniq(items.map(function(r){return r.pk})).forEach(function(k){
+    var pg=items.filter(function(r){return r.pk===k});
+    if(!k){sub(pg,0,null);return}
+    var h={lv:1,kode:k,ur:nm(pg,"pu"),kids:[]}; rows.push(h); sub(pg,0,h);
+  });
+  return rows;
+}
+
+/* ---- ekspor ---- */
+async function exportX(){
+  if(!items.length){alert("Tabel masih kosong.");return}
+  if(!window.ExcelJS){alert("ExcelJS belum termuat. Periksa koneksi internet dan muat ulang.");return}
+  var rows=build(), FIRST=20, i, v=[];
+  // nilai tiap baris: [I,J,K,L,M]
+  rows.forEach(function(r,idx){
+    if(r.lv===0){var h=r2((r.it.vol||0)*(r.it.tar||0)); r.h=h; var a=[h,0,0,0,0]; a[r.it.tw]=h; v[idx]=a} else v[idx]=[0,0,0,0,0];
+  });
+  for(i=rows.length-1;i>=0;i--) if(rows[i].lv>0) rows[i].kids.forEach(function(k){for(var c=0;c<5;c++) v[i][c]=r2(v[i][c]+v[k][c])});
+  var wb=new ExcelJS.Workbook(); wb.calcProperties={fullCalcOnLoad:true};
+  var ws=wb.addWorksheet("RKAS TW 1-4 "+$("#tahun").value,{views:[{state:"frozen",ySplit:19}],pageSetup:{orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  [6,26,12,56,9,10,12,15,15,14,14,14,14].forEach(function(w,k){ws.getColumn(k+1).width=w});
+  var thin={style:"thin",color:{argb:"FF000000"}}, BX={top:thin,left:thin,bottom:thin,right:thin}, NF="#,##0", F={name:"Calibri",size:10}, FB={name:"Calibri",size:10,bold:true};
+  function fill(c,rgb){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:rgb}}}
+  function put(a,val,font,al){var c=ws.getCell(a); c.value=val; c.font=font||F; if(al) c.alignment=al; return c}
+  ws.mergeCells("A1:M1"); put("A1","KERTAS KERJA RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS) PER TRIWULAN",{name:"Calibri",size:12,bold:true},{horizontal:"center"});
+  ws.mergeCells("A2:M2"); put("A2","TAHUN ANGGARAN : "+$("#tahun").value,FB,{horizontal:"center"});
+  [["NPSN",$("#npsn").value],["Nama Sekolah",$("#sek").value],["Alamat",$("#alm").value],["Kabupaten",$("#kab").value],["Provinsi",$("#prov").value],["Triwulan","I, II, III dan IV"]].forEach(function(x,k){
+    put("A"+(4+k),x[0]); put("D"+(4+k),": "+x[1]);
+  });
+  put("A11","A. PENERIMAAN",FB); put("A12","Sumber Dana : "+$("#sd").value);
+  ws.mergeCells("C13:L13");
+  var hc={horizontal:"center",vertical:"middle",wrapText:true};
+  put("A13","No.",FB,hc); put("B13","Kode",FB,hc); put("C13","Penerimaan",FB,hc); put("M13","Jumlah",FB,hc);
+  ws.mergeCells("C14:L14"); put("A14",1,F,{horizontal:"center"}); put("B14",$("#skode").value,F,{horizontal:"center"}); put("C14",$("#sd").value);
+  ws.mergeCells("A15:L15"); put("A15","Total Penerimaan",FB,{horizontal:"right"}); 
+  for(var c=1;c<=13;c++){[13,14,15].forEach(function(r){ws.getRow(r).getCell(c).border=BX}); fill(ws.getRow(13).getCell(c),"FFDCE6F1"); fill(ws.getRow(15).getCell(c),"FFFFF2CC")}
+  put("A17","B. BELANJA",FB);
+  ["A18:A19","B18:B19","C18:C19","D18:D19","E18:H18","I18:I19","J18:M18"].forEach(function(m){ws.mergeCells(m)});
+  put("A18","No. Urut",FB,hc);put("B18","Kode Rekening",FB,hc);put("C18","Kode Program",FB,hc);put("D18","Uraian",FB,hc);put("E18","Rincian Perhitungan",FB,hc);put("I18","Jumlah",FB,hc);put("J18","Triwulan",FB,hc);
+  ["Volume","Satuan","Tarif","Harga"].forEach(function(t,k){put(String.fromCharCode(69+k)+"19",t,FB,hc)});
+  [1,2,3,4].forEach(function(n,k){put(String.fromCharCode(74+k)+"19",n,FB,hc)});
+  for(c=1;c<=13;c++){[18,19].forEach(function(r){var x=ws.getRow(r).getCell(c); x.border=BX; fill(x,"FFDCE6F1")})}
+  var cols=["I","J","K","L","M"];
+  rows.forEach(function(r,idx){
+    var rr=FIRST+idx, row=ws.getRow(rr), hd=r.lv>0, fl=r.lv===1?"FFBDD7EE":r.lv===2?"FFDDEBF7":null;
+    function cell(col,val,al,nf){var x=row.getCell(col); x.value=val; x.font=hd?FB:F; x.border=BX; x.alignment=Object.assign({vertical:"middle",wrapText:true},al||{}); if(nf) x.numFmt=nf; if(fl) fill(x,fl); return x}
+    cell(1,idx===0?1:{formula:"A"+(rr-1)+"+1",result:idx+1},{horizontal:"center"});
+    cell(2,hd?"":(r.it.kr||""),{horizontal:"left"});
+    cell(3,r.kode,{horizontal:"center"});
+    cell(4,r.ur,{horizontal:"left"});
+    if(hd){
+      [5,6,7,8].forEach(function(k){cell(k,"")});
+      var refs=r.kids.slice().sort(function(a,b){return a-b});
+      for(var k=0;k<5;k++){
+        var col=cols[k], f;
+        if(!refs.length) f=null; else {
+          var runs=[],s=refs[0],p=s;
+          for(var q=1;q<=refs.length;q++){ if(q<refs.length&&refs[q]===p+1){p=refs[q];continue} runs.push(s===p?col+(FIRST+s):col+(FIRST+s)+":"+col+(FIRST+p)); s=refs[q];p=refs[q] }
+          f={formula:"SUM("+runs.join(",")+")",result:v[idx][k]};
+        }
+        cell(9+k,f===null?0:f,{horizontal:"right"},NF);
+      }
+    } else {
+      cell(5,r.it.vol||0,{horizontal:"center"}); cell(6,r.it.sat||"",{horizontal:"center"});
+      cell(7,r.it.tar||0,{horizontal:"right"},NF);
+      cell(8,{formula:"E"+rr+"*G"+rr,result:r.h},{horizontal:"right"},NF);
+      cell(9,{formula:"H"+rr,result:r.h},{horizontal:"right"},NF);
+      for(var t=1;t<=4;t++) cell(9+t,r.it.tw===t?{formula:"$I"+rr,result:r.h}:0,{horizontal:"right"},NF);
+    }
+  });
+  var last=FIRST+rows.length-1, tr=last+1, top=rows.map(function(r,k){return r.lv===1||(r.lv>0&&false)?k:-1}).filter(function(k){return k>=0});
+  // jumlah belanja = jumlah baris tingkat teratas (baris tanpa induk)
+  var isKid={}; rows.forEach(function(r){r.kids.forEach(function(k){isKid[k]=1})});
+  var tops=[]; rows.forEach(function(r,k){if(!isKid[k]) tops.push(k)});
+  ws.mergeCells("A"+tr+":H"+tr); put("A"+tr,"JUMLAH BELANJA",FB,{horizontal:"right"});
+  var tv=[0,0,0,0,0]; tops.forEach(function(k){for(var c2=0;c2<5;c2++) tv[c2]=r2(tv[c2]+v[k][c2])});
+  for(c=1;c<=13;c++){var tc=ws.getRow(tr).getCell(c); tc.border=BX; fill(tc,"FFFFF2CC")}
+  cols.forEach(function(col,k){var x=ws.getCell(col+tr); x.value={formula:"SUM("+tops.map(function(t){return col+(FIRST+t)}).join(",")+")",result:tv[k]}; x.font=FB; x.numFmt=NF; x.alignment={horizontal:"right"}});
+  var pv=toNum($("#pen").value), penVal=isNaN(pv)?null:pv;
+  var m14=ws.getCell("M14"), m15=ws.getCell("M15");
+  m14.value=penVal===null?{formula:"I"+tr,result:tv[0]}:penVal; m15.value={formula:"SUM(M14)",result:penVal===null?tv[0]:penVal};
+  [m14,m15].forEach(function(x){x.numFmt=NF;x.alignment={horizontal:"right"};x.font=x===m15?FB:F});
+  var buf=await wb.xlsx.writeBuffer(), a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  a.download=("RKAS_TW1-4_"+$("#sek").value+"_"+$("#tahun").value).replace(/[^\w\-]+/g,"_")+".xlsx";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+$("#exp").onclick=function(){exportX().catch(function(e){alert("Gagal membuat Excel: "+(e.message||e))})};
+render();
+if(!window.pdfjsLib) log("b","Pembaca PDF belum termuat. Aplikasi butuh koneksi internet saat dibuka.");
+})();
+</script>
+</body>
+</html>
